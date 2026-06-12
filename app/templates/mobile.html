@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WMS Terminal: Задания</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-color: #16a34a;
+            --success-hover: #15803d;
+            --accent-bg: #f1f5f9;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 18px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 20px;
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444; /* Default offline */
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.online {
+            background-color: var(--success-color);
+        }
+
+        .action-bar {
+            width: 100%;
+        }
+
+        .btn {
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+        }
+
+        .btn:hover {
+            background-color: var(--accent-bg);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: var(--success-hover);
+        }
+
+        #tasks-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .task-id {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.08);
+            padding: 3px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .task-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: var(--accent-bg);
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
+        .task-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pallet-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .route-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 4px;
+        }
+
+        .route-node {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .route-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .route-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .route-arrow {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            background-color: var(--card-bg);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty-icon {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .empty-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--text-main);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            z-index: 1000;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <span class="logo-icon">📦</span>
+                <h1>WMS Терминал</h1>
+            </div>
+            <div class="status-badge">
+                <span id="conn-dot" class="status-dot"></span>
+                <span id="conn-text">Подключение...</span>
+            </div>
+        </header>
+
+        <div class="action-bar">
+            <button onclick="createTestTask()" class="btn" id="btn-create-test">
+                ➕ Создать тестовое задание
+            </button>
+        </div>
+
+        <div id="tasks-container">
+            <div class="empty-state">
+                <span class="empty-icon">⏳</span>
+                <span class="empty-text">Загрузка заданий...</span>
+            </div>
+        </div>
+
+        <footer>
+            <span>WMS Demonstration System v1.0.0</span>
+            <a href="/admin/create-task">Панель администратора</a>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const socket = io();
+        let tasks = [];
+        const connDot = document.getElementById('conn-dot');
+        const connText = document.getElementById('conn-text');
+
+        socket.on('connect', () => {
+            connDot.className = 'status-dot online';
+            connText.textContent = 'Live';
+            showToast('Подключено по WebSocket');
+        });
+
+        socket.on('disconnect', () => {
+            connDot.className = 'status-dot';
+            connText.textContent = 'Polling';
+            showToast('Переход на Polling');
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="empty-icon">✨</span>
+                        <div class="empty-text">Нет активных заданий</div>
+                        <span style="font-size: 0.75rem;">Ожидание создания новых задач на сервере</span>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="task-card" id="task-${task.id}">
+                    <div class="task-header">
+                        <span class="task-id">ЗАДАНИЕ #${task.id}</span>
+                        <span class="task-type">MOVE_PALLET</span>
+                    </div>
+                    <div class="task-body">
+                        <div class="pallet-info">
+                            <span>📦 Паллета: ${task.pallet_id}</span>
+                        </div>
+                        <div class="route-info">
+                            <div class="route-node">
+                                <span class="route-label">Откуда</span>
+                                <span class="route-val">${task.from_location}</span>
+                            </div>
+                            <div class="route-arrow">➔</div>
+                            <div class="route-node">
+                                <span class="route-label">Куда</span>
+                                <span class="route-val">${task.to_location}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" onclick="completeTask(${task.id}, this)">
+                        Выполнить
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function fetchTasks() {
+            try {
+                const response = await fetch('/api/tasks?status=pending');
+                if (!response.ok) throw new Error('Ошибка API');
+                const data = await response.json();
+                
+                const newTasksStr = JSON.stringify(data.map(t => ({ id: t.id, pallet_id: t.pallet_id, from_location: t.from_location, to_location: t.to_location })));
+                const oldTasksStr = JSON.stringify(tasks.map(t => ({ id: t.id, pallet_id: t.pallet_id, from_location: t.from_location, to_location: t.to_location })));
+                
+                if (newTasksStr !== oldTasksStr) {
+                    tasks = data.map(t => ({
+                        id: t.id,
+                        pallet_id: t.pallet_id,
+                        from_location: t.from_location,
+                        to_location: t.to_location
+                    }));
+                    renderTasks();
+                }
+            } catch (err) {
+                console.error('Ошибка загрузки задач:', err);
+            }
+        }
+
+        async function completeTask(taskId, buttonElement) {
+            buttonElement.disabled = true;
+            buttonElement.textContent = 'Обработка...';
+            try {
+                const response = await fetch(`/api/tasks/${taskId}/complete`, { method: 'POST' });
+                if (!response.ok) throw new Error('Ошибка выполнения');
+                showToast(`Задание #${taskId} выполнено`);
+                
+                const card = document.getElementById(`task-${taskId}`);
+                if (card) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        tasks = tasks.filter(t => t.id !== taskId);
+                        renderTasks();
+                    }, 200);
+                }
+            } catch (err) {
+                buttonElement.disabled = false;
+                buttonElement.textContent = 'Выполнить';
+                showToast('Ошибка при выполнении');
+            }
+        }
+
+        async function createTestTask() {
+            const btn = document.getElementById('btn-create-test');
+            btn.disabled = true;
+            
+            let pallets = ['PALLET_001', 'PALLET_002', 'PALLET_003'];
+            let locations = ['A1', 'A2', 'B1', 'B2'];
+            
+            try {
+                const [palletsRes, locationsRes] = await Promise.all([
+                    fetch('/api/pallets').then(r => r.ok ? r.json() : null),
+                    fetch('/api/locations').then(r => r.ok ? r.json() : null)
+                ]);
+                if (palletsRes && palletsRes.length > 0) pallets = palletsRes.map(p => p.code);
+                if (locationsRes && locationsRes.length > 0) locations = locationsRes.map(l => l.code);
+            } catch (e) {
+                console.warn('Использование локальных данных:', e);
+            }
+            
+            const randomPallet = pallets[Math.floor(Math.random() * pallets.length)];
+            const randomFrom = locations[Math.floor(Math.random() * locations.length)];
+            let randomTo = locations[Math.floor(Math.random() * locations.length)];
+            while (randomTo === randomFrom && locations.length > 1) {
+                randomTo = locations[Math.floor(Math.random() * locations.length)];
+            }
+
+            try {
+                const response = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pallet_id: randomPallet,
+                        from_location: randomFrom,
+                        to_location: randomTo
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error || 'Ошибка');
+                }
+                showToast('Создано тестовое задание');
+                await fetchTasks();
+            } catch (err) {
+                showToast(`Не удалось создать: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        socket.on('initial_tasks', (initialTasks) => {
+            tasks = initialTasks;
+            renderTasks();
+        });
+
+        socket.on('tasks_updated', () => {
+            fetchTasks();
+        });
+
+        // Polling каждые 5 секунд по ТЗ
+        setInterval(fetchTasks, 5000);
+        fetchTasks();
+    </script>
+</body>
+</html>

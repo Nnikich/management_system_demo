@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS Admin: Создание задания</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-bg: #f1f5f9;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        form {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        select {
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+            transition: border-color 0.15s ease;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px;
+        }
+
+        .nav-links a {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Создание задания WMS</h1>
+            <span class="subtitle">Панель управления складскими операциями</span>
+        </header>
+
+        <form method="POST" action="/admin/create-task">
+            <div class="form-group">
+                <label for="pallet_code">Выбор паллеты</label>
+                <select name="pallet_code" id="pallet_code" required>
+                    {% for pallet in pallets %}
+                        <option value="{{ pallet.code }}">
+                            {{ pallet.code }} ({{ pallet.product_name }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="from_location">Откуда (ячейка отправления)</label>
+                <select name="from_location" id="from_location" required>
+                    {% for loc in locations %}
+                        <option value="{{ loc.code }}">{{ loc.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="to_location">Куда (ячейка назначения)</label>
+                <select name="to_location" id="to_location" required>
+                    {% for loc in locations %}
+                        <option value="{{ loc.code }}">{{ loc.code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn">
+                Создать задание
+            </button>
+        </form>
+
+        <div class="nav-links">
+            <a href="/">← В мобильный терминал</a>
+            <a href="/admin/tasks">Реестр всех задач →</a>
+        </div>
+    </div>
+</body>
+</html>
